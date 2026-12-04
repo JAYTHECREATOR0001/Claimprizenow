@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gift Claim</title>
+
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f6f5f3;
+  --surface:#ffffff;
+  --surface-2:#fbfaf8;
+  --line:#e4e1da;
+  --ink:#15161a;
+  --muted:#6b6f76;
+  --accent:#15161a;
+  --accent-contrast:#fff;
+  --success:#1f7a4d;
+  --ring:#c9c4b8;
+  --shadow-sm:0 1px 2px rgba(20,20,22,.04);
+  --shadow-md:0 8px 24px rgba(20,20,22,.08);
+  --shadow-lg:0 24px 60px rgba(20,20,22,.14);
+}
+
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#101113;
+    --surface:#17181b;
+    --surface-2:#1d1e22;
+    --line:#2b2d31;
+    --ink:#f1f1ef;
+    --muted:#9a9ca3;
+    --accent:#f1f1ef;
+    --accent-contrast:#101113;
+    --success:#3fcf8e;
+    --ring:#3a3c42;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+    --shadow-md:0 8px 24px rgba(0,0,0,.45);
+    --shadow-lg:0 24px 60px rgba(0,0,0,.55);
+  }
+}
+
+:root[data-theme="dark"]{
+  --bg:#101113;
+  --surface:#17181b;
+  --surface-2:#1d1e22;
+  --line:#2b2d31;
+  --ink:#f1f1ef;
+  --muted:#9a9ca3;
+  --accent:#f1f1ef;
+  --accent-contrast:#101113;
+  --success:#3fcf8e;
+  --ring:#3a3c42;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:0 8px 24px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 60px rgba(0,0,0,.55);
+}
+
+*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100%;
+  overflow-x:hidden;
+}
+
+.wrap{
+  max-width:720px;
+  margin:0 auto;
+  padding:40px 20px 60px;
+  position:relative;
+}
+
+/* Continuous confetti */
+#confetti{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:50;
+}
+
+.confetti-piece{
+  position:absolute;
+  top:-20px;
+  border-radius:2px;
+  animation:fall linear forwards;
+  will-change:transform,opacity;
+  opacity:.95;
+}
+
+@keyframes fall{
+  to{
+    transform:translateY(110vh) rotate(720deg);
+    opacity:.9;
+  }
+}
+
+.badge{
+  display:flex;
+  justify-content:center;
+  margin-bottom:18px;
+}
+
+.badge svg{
+  width:64px;
+  height:64px;
+}
+
+h1.headline{
+  text-align:center;
+  font-size:1.5rem;
+  margin:0 0 6px;
+  letter-spacing:-.01em;
+}
+
+p.sub{
+  text-align:center;
+  color:var(--muted);
+  margin:0 0 30px;
+  font-size:.98rem;
+}
+
+p.sub strong{color:var(--ink)}
+
+.prizes{
+  display:grid;
+  gap:16px;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  margin-bottom:28px;
+}
+
+.prize{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px;
+  box-shadow:var(--shadow-md);
+  text-align:center;
+}
+
+.prize .art{
+  height:120px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:10px;
+}
+
+.prize .art.product-gallery{
+  gap:8px;
+  padding:2px 0 8px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  justify-content:flex-start;
+  scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:var(--muted) transparent;
+}
+
+.prize .art.product-gallery img{
+  flex:0 0 auto;
+  height:112px;
+  max-width:85%;
+  width:auto;
+  object-fit:contain;
+  border-radius:8px;
+  display:block;
+  cursor:zoom-in;
+  scroll-snap-align:center;
+}
+
+.prize .art.product-gallery img.ipad-wide{
+  flex:0 0 85%;
+  max-width:85%;
+  width:85%;
+  height:112px;
+  object-fit:contain;
+}
+
+.gallery-hint{
+  color:var(--muted);
+  font-size:.7rem;
+  margin:-5px 0 10px;
+}
+
+.prize h3{
+  margin:0 0 2px;
+  font-size:1rem;
+}
+
+.prize .spec{
+  color:var(--muted);
+  font-size:.82rem;
+  margin:0;
+}
+
+.prize .pill{
+  display:inline-block;
+  margin-top:8px;
+  padding:3px 10px;
+  border-radius:999px;
+  background:linear-gradient(135deg,#d8b46a,#f2d99b);
+  color:#1a1206;
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.04em;
+}
+
+.claim-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:22px;
+  box-shadow:var(--shadow-md);
+  text-align:center;
+}
+
+.claim-card p{
+  color:var(--muted);
+  margin:0 0 16px;
+  font-size:.9rem;
+}
+
+#claimBtn{
+  all:unset;
+  display:inline-block;
+  padding:14px 34px;
+  border-radius:999px;
+  background:linear-gradient(135deg,#d8b46a,#f2d99b);
+  color:#1a1206;
+  font-weight:700;
+  cursor:pointer;
+  font-size:1rem;
+  box-shadow:0 6px 18px rgba(180,128,47,.4);
+  transition:transform .15s;
+}
+
+#claimBtn:hover{transform:translateY(-1px)}
+
+#claimBtn:disabled{
+  opacity:.6;
+  cursor:default;
+  transform:none;
+}
+
+.progress-wrap{
+  display:none;
+  margin-top:18px;
+}
+
+.progress-wrap.show{display:block}
+
+.progress-track{
+  height:10px;
+  background:var(--line);
+  border-radius:999px;
+  overflow:hidden;
+}
+
+.progress-fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#d8b46a,#f2d99b);
+  border-radius:999px;
+  transition:width .2s linear;
+}
+
+.progress-label{
+  margin-top:8px;
+  font-size:.85rem;
+  color:var(--muted);
+}
+
+/* Error message */
+.error{
+  display:none;
+  margin-top:18px;
+  padding:16px;
+  border-radius:14px;
+  background:rgba(192,57,43,.09);
+  border:1px solid rgba(192,57,43,.35);
+  text-align:left;
+}
+
+.error.show{display:block}
+
+.error h4{
+  margin:0 0 6px;
+  color:#c0392b;
+  font-size:1rem;
+}
+
+.error p{
+  margin:0;
+  color:var(--ink);
+  font-size:.9rem;
+  line-height:1.5;
+}
+
+/* Image viewer */
+.image-viewer{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:rgba(0,0,0,.94);
+  align-items:center;
+  justify-content:center;
+  padding:60px 16px 24px;
+  touch-action:pan-y;
+}
+
+.image-viewer.open{display:flex}
+
+.image-viewer img{
+  max-width:min(100%,900px);
+  max-height:78vh;
+  object-fit:contain;
+  user-select:none;
+}
+
+.viewer-close,
+.viewer-prev,
+.viewer-next{
+  position:absolute;
+  border:0;
+  color:#fff;
+  background:rgba(255,255,255,.15);
+  border-radius:50%;
+  width:44px;
+  height:44px;
+  font-size:26px;
+  cursor:pointer;
+}
+
+.viewer-close{top:16px;right:16px}
+.viewer-prev{left:12px;top:50%;transform:translateY(-50%)}
+.viewer-next{right:12px;top:50%;transform:translateY(-50%)}
+
+.viewer-counter{
+  position:absolute;
+  bottom:18px;
+  left:0;
+  right:0;
+  color:#fff;
+  text-align:center;
+  font-size:.85rem;
+}
+</style>
+</head>
+
+<body>
+
+<div id="confetti" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <div class="badge">
+    <svg viewBox="0 0 64 64" role="img" aria-label="Gift">
+      <rect x="8" y="26" width="48" height="30" rx="4" fill="var(--accent)"/>
+      <rect x="8" y="26" width="48" height="10" fill="#d8b46a"/>
+      <rect x="29" y="26" width="6" height="30" fill="#fff" opacity=".85"/>
+      <path d="M32 26c-6-14-20-10-18-2 1 4 8 4 18 2zm0 0c6-14 20-10 18-2-1 4-8 4-18 2z"
+        fill="#d8b46a" stroke="var(--accent)" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <h1 class="headline">Congratulations!</h1>
+
+  <p class="sub">
+    Dear <strong>JASVIR SINGH</strong>, you've successfully won the prizes below.
+    Click claim to confirm delivery details.
+  </p>
+
+  <div class="prizes">
+
+    <div class="prize">
+      <div class="art product-gallery">
+        <img
+          src="https://www.apple.com/v/iphone-18-pro/e/images/overview/product-viewer/3d_viewer__hgotqf9hvvee_large.jpg"
+          alt="iPhone 18 Pro Max Burgundy front and rear views">
+
+        <img
+          src="https://www.apple.com/v/iphone-18-pro/e/images/overview/product-viewer/color_burgundy__f95it7a6dnyq_large.jpg"
+          alt="iPhone 18 Pro Max Burgundy rear camera detail">
+      </div>
+
+      <p class="gallery-hint">Swipe to view angles · Tap image to enlarge</p>
+      <h3>Smartphone — Pro Max</h3>
+      <p class="spec">Burgundy · 256GB · Qty 2</p>
+      <span class="pill">PRIZE 1</span>
+    </div>
+
+    <div class="prize">
+      <div class="art product-gallery">
+        <img
+          src="https://www.apple.com/v/iphone-18-pro/e/images/overview/product-viewer/3d_viewer__hgotqf9hvvee_large.jpg"
+          alt="iPhone 18 Pro Max Burgundy front and rear views">
+
+        <img
+          src="https://www.apple.com/v/iphone-18-pro/e/images/overview/product-viewer/color_burgundy__f95it7a6dnyq_large.jpg"
+          alt="iPhone 18 Pro Max Burgundy rear camera detail">
+      </div>
+
+      <p class="gallery-hint">Swipe to view angles · Tap image to enlarge</p>
+      <h3>Smartphone — Pro Max</h3>
+      <p class="spec">Burgundy · 256GB · Qty 2</p>
+      <span class="pill">PRIZE 2</span>
+    </div>
+
+    <div class="prize">
+      <div class="art product-gallery">
+        <img
+          class="ipad-wide"
+          src="https://www.apple.com/v/ipad-11/d/images/overview/design/fan__vnl85mt3xzm6_large.jpg"
+          alt="Apple iPad front and rear views">
+      </div>
+
+      <p class="gallery-hint">Tap image to enlarge</p>
+      <h3>Tablet — Latest Gen</h3>
+      <p class="spec">128GB · Wi-Fi · New</p>
+      <span class="pill">PRIZE 3</span>
+    </div>
+
+  </div>
+
+  <div class="claim-card">
+    <p>Press claim to verify and process your delivery request.</p>
+
+    <button id="claimBtn" type="button">
+      Claim your prizes
+    </button>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">
+        Processing your claim…
+      </div>
+    </div>
+
+    <div class="error" id="errorMessage" role="alert" aria-live="polite">
+      <h4>Claim unsuccessful</h4>
+      <p>
+        Your claim could not be completed. Please check your account balance
+        and claim requirements before trying again.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Full-screen product image viewer -->
+<div
+  class="image-viewer"
+  id="imageViewer"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Product image viewer">
+
+  <button class="viewer-close" id="viewerClose" type="button" aria-label="Close image viewer">&times;</button>
+  <button class="viewer-prev" id="viewerPrev" type="button" aria-label="Previous image">&#8249;</button>
+
+  <img id="viewerImage" src="" alt="Expanded prize product image">
+
+  <button class="viewer-next" id="viewerNext" type="button" aria-label="Next image">&#8250;</button>
+
+  <div class="viewer-counter" id="viewerCounter"></div>
+</div>
+
+<script>
+"use strict";
+
+/* Continuous falling confetti */
+const CONFETTI_COLORS = [
+  "#b4802f",
+  "#e6c477",
+  "#2e7d4f",
+  "#c0392b",
+  "#5b7fa6"
+];
+
+function spawnConfetti(){
+  const layer = document.getElementById("confetti");
+  const piece = document.createElement("div");
+  const size = 6 + Math.random() * 6;
+
+  piece.className = "confetti-piece";
+  piece.style.left = `${Math.random() * 100}%`;
+  piece.style.width = `${size}px`;
+  piece.style.height = `${size * 0.4}px`;
+
+  piece.style.background =
+    CONFETTI_COLORS[
+      Math.floor(Math.random() * CONFETTI_COLORS.length)
+    ];
+
+  piece.style.animationDuration = `${4 + Math.random() * 3}s`;
+
+  layer.appendChild(piece);
+
+  setTimeout(() => piece.remove(), 7000);
+}
+
+/* Start confetti immediately and keep it falling */
+for(let i = 0; i < 24; i++){
+  setTimeout(spawnConfetti, i * 45);
+}
+
+setInterval(spawnConfetti, 120);
+
+
+/* Product image viewer */
+const imageViewer = document.getElementById("imageViewer");
+const viewerImage = document.getElementById("viewerImage");
+const viewerCounter = document.getElementById("viewerCounter");
+
+const viewerClose = document.getElementById("viewerClose");
+const viewerPrev = document.getElementById("viewerPrev");
+const viewerNext = document.getElementById("viewerNext");
+
+let activeGalleryImages = [];
+let activeImageIndex = 0;
+let touchStartX = 0;
+
+function showViewerImage(){
+  const image = activeGalleryImages[activeImageIndex];
+
+  if(!image) return;
+
+  viewerImage.src = image.src;
+  viewerImage.alt = image.alt || "Prize product image";
+
+  viewerCounter.textContent =
+    `${activeImageIndex + 1} / ${activeGalleryImages.length}`;
+
+  viewerPrev.style.display =
+    activeGalleryImages.length > 1 ? "block" : "none";
+
+  viewerNext.style.display =
+    activeGalleryImages.length > 1 ? "block" : "none";
+}
+
+function openImageViewer(image){
+  const gallery = image.closest(".product-gallery");
+
+  activeGalleryImages = Array.from(
+    gallery.querySelectorAll("img")
+  );
+
+  activeImageIndex = activeGalleryImages.indexOf(image);
+
+  showViewerImage();
+
+  imageViewer.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeImageViewer(){
+  imageViewer.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+function changeViewerImage(direction){
+  if(activeGalleryImages.length < 2) return;
+
+  activeImageIndex =
+    (activeImageIndex + direction + activeGalleryImages.length)
+    % activeGalleryImages.length;
+
+  showViewerImage();
+}
+
+document.querySelectorAll(".product-gallery img").forEach(image => {
+  image.addEventListener("click", () => openImageViewer(image));
+});
+
+viewerClose.addEventListener("click", closeImageViewer);
+
+viewerPrev.addEventListener("click", () => {
+  changeViewerImage(-1);
+});
+
+viewerNext.addEventListener("click", () => {
+  changeViewerImage(1);
+});
+
+imageViewer.addEventListener("click", event => {
+  if(event.target === imageViewer){
+    closeImageViewer();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if(!imageViewer.classList.contains("open")) return;
+
+  if(event.key === "Escape"){
+    closeImageViewer();
+  }
+
+  if(event.key === "ArrowLeft"){
+    changeViewerImage(-1);
+  }
+
+  if(event.key === "ArrowRight"){
+    changeViewerImage(1);
+  }
+});
+
+imageViewer.addEventListener("touchstart", event => {
+  touchStartX = event.changedTouches[0].clientX;
+}, {passive:true});
+
+imageViewer.addEventListener("touchend", event => {
+  const deltaX =
+    event.changedTouches[0].clientX - touchStartX;
+
+  if(Math.abs(deltaX) > 45){
+    changeViewerImage(deltaX < 0 ? 1 : -1);
+  }
+}, {passive:true});
+
+
+/* Claim process: progress bar followed by an error */
+const claimBtn = document.getElementById("claimBtn");
+const progressWrap = document.getElementById("progressWrap");
+const progressFill = document.getElementById("progressFill");
+const progressLabel = document.getElementById("progressLabel");
+const errorMessage = document.getElementById("errorMessage");
+
+const CLAIM_DURATION_MS = 10000;
+
+const STEPS = [
+  "Verifying claim…",
+  "Checking claim requirements…",
+  "Validating account information…",
+  "Processing claim request…",
+  "Finalising verification…"
+];
+
+claimBtn.addEventListener("click", () => {
+  claimBtn.disabled = true;
+  claimBtn.textContent = "Processing…";
+
+  progressWrap.classList.add("show");
+  errorMessage.classList.remove("show");
+
+  const start = performance.now();
+
+  const timer = setInterval(() => {
+    const elapsed = performance.now() - start;
+
+    const pct = Math.min(
+      elapsed / CLAIM_DURATION_MS,
+      1
+    );
+
+    progressFill.style.width = `${pct * 100}%`;
+
+    const stepIndex = Math.min(
+      STEPS.length - 1,
+      Math.floor(pct * STEPS.length)
+    );
+
+    progressLabel.textContent = STEPS[stepIndex];
+
+    if(pct >= 1){
+      clearInterval(timer);
+
+      progressWrap.classList.remove("show");
+
+      /* Display an error instead of claiming the prize */
+      errorMessage.classList.add("show");
+
+      claimBtn.disabled = false;
+      claimBtn.textContent = "Try again";
+      progressFill.style.width = "0%";
+    }
+
+  }, 100);
+});
+</script>
+
+</body>
+</html>
